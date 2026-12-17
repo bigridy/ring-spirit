@@ -373,7 +373,7 @@ body.fit #com i{display:none}body.fit #com b{display:inline;font-size:9.5px;marg
 <script>
 {
 const $=id=>document.getElementById(id);
-const VER='3.6',VER_D='Dec 17';
+const VER='3.7',VER_D='Dec 17';
 const P={
  jab:{n:'Jab',dmg:4,st:3,s:.11,a:.07,r:.17,reach:150},
  straight:{n:'Straight',dmg:9,st:7,s:.2,a:.08,r:.28,reach:145},
@@ -571,8 +571,16 @@ function newFight(){A=mk(R[pick[0]],-120,40,false);B=mk(R[pick[1]],120,-40,true)
 function card(t,c='#f6efe6',big=1,y=.3,life=1.8){pops.push({t,c,a:life,l:life,big,y})}
 function pop(t,f,c){pops.push({t,c,a:1.1,big:0,f})}
 const busy=f=>f.act||f.stun>0||f.down||(G&&G.clinch);
-const STYD={in:['INFIGHTER','+ hooks, uppers & body up close · − weak jab at range, eats straights walking in, tires fast'],out:['OUT-BOXER','+ jab & cross at range, cheap jabs · − weak hooks inside, hurt more on the ropes'],ctr:['COUNTER-PUNCHER','+ longer counter windows · − leading punches land softer'],slug:['SLUGGER','+ hooks & uppers hit hard · − slower hands, weak jab, power shots cost more'],swarm:['SWARMER','+ combos build power fast · − first punch is light, slower recovery'],speed:['SPEED','+ faster hands and dodges · − lighter punches, thinner chin'],all:['ALL-ROUNDER','+ combo strings, better recovery · − no standout weapon']};
-function sty(f){if(f.sty)return f.sty;const s=(f.d.style||'').toLowerCase();f.sty=s.includes('counter')?'ctr':s.includes('out-boxer')?'out':s.includes('swarm')?'swarm':/slugger|wrecking|heavyweight/.test(s)?'slug':/infight|pressure|snatch/.test(s)?'in':s.includes('speed')?'speed':'all';return f.sty}
+const ARCH={
+ bsn:{n:'Body Puncher',style:'Body puncher',d:'Digs to the ribs until the legs and lungs give out.',tpl:'tana',s:{pow:34,spd:30,def:30,sta:38,chin:36},rch:0,ai:{dist:95,agg:.7,weave:.35,guard:.45,body:.7,cmb:[['jab','body','hook','body','hook','head'],['hook','body','upper','body'],['straight','body','hook','head']]}},
+ peek:{n:'Peek-a-boo',style:'Peek-a-boo',d:'Gloves glued to the cheeks, bobbing in under everything.',tpl:'arai',s:{pow:34,spd:32,def:38,sta:32,chin:32},rch:-2,ai:{dist:90,agg:.65,weave:.8,guard:.6,body:.3,cmb:[['hook','head','upper','head'],['hook','body','hook','head'],['upper','head','hook','head']]}},
+ flick:{n:'Flicker Jabber',style:'Flicker jabber',d:'Lead hand hanging low, snapping a jab they never see coming.',tpl:'kuro',s:{pow:28,spd:40,def:30,sta:34,chin:32},rch:8,ai:{dist:155,agg:.6,weave:.4,guard:.15,body:.1,cmb:[['jab','head','jab','head','jab','head'],['jab','head','jab','head','straight','head'],['jab','body','jab','head']]}},
+ vol:{n:'Volume Puncher',style:'Volume puncher',d:'Never stops throwing. Drowns them in punches.',tpl:'reed',s:{pow:26,spd:36,def:30,sta:44,chin:32},rch:2,ai:{dist:115,agg:.9,weave:.3,guard:.3,body:.3,cmb:[['jab','head','straight','head','hook','head','hook','body'],['jab','head','jab','head','straight','head','hook','head'],['hook','body','hook','head','straight','head']]}},
+ shell:{n:'Shoulder Roller',style:'Shoulder roll',d:'Rolls straights off the shoulder and fires right back.',tpl:'mori',s:{pow:32,spd:32,def:40,sta:32,chin:32},rch:3,ai:{dist:120,agg:.4,weave:.5,guard:.75,body:.15,cmb:[['straight','head'],['jab','head','straight','head'],['hook','head','straight','head']]}},
+ brawl:{n:'Brawler',style:'Brawler',d:'No textbook. Wide, wild, and every swing could end it.',tpl:'tana',s:{pow:42,spd:28,def:24,sta:34,chin:42},rch:0,ai:{dist:100,agg:.8,weave:.15,guard:.2,body:.25,cmb:[['hook','head','hook','head'],['upper','head','hook','head'],['hook','body','hook','head','upper','head']]}}};
+window.ARCH=ARCH;const ARCHK=Object.keys(ARCH);
+const STYD={bsn:['BODY PUNCHER','+ body shots hit hard & drain stamina fast · − weak to the head, slow to finish'],peek:['PEEK-A-BOO','+ tight high guard, quick bobs, strong inside hooks · − weak at range, body left open'],flick:['FLICKER JABBER','+ fast, long, heavy jab · − weak hooks, low hand eats hooks & body shots'],vol:['VOLUME PUNCHER','+ cheap punches, fast recovery, big combos · − every punch hits lighter'],shell:['SHOULDER ROLLER','+ rolls jabs & straights then counters · − low output, open to body & uppercuts'],brawl:['BRAWLER','+ huge, unpredictable hooks · − wild misses, poor guard, tires fast'],in:['INFIGHTER','+ hooks, uppers & body up close · − weak jab at range, eats straights walking in, tires fast'],out:['OUT-BOXER','+ jab & cross at range, cheap jabs · − weak hooks inside, hurt more on the ropes'],ctr:['COUNTER-PUNCHER','+ longer counter windows · − leading punches land softer'],slug:['SLUGGER','+ hooks & uppers hit hard · − slower hands, weak jab, power shots cost more'],swarm:['SWARMER','+ combos build power fast · − first punch is light, slower recovery'],speed:['SPEED','+ faster hands and dodges · − lighter punches, thinner chin'],all:['ALL-ROUNDER','+ combo strings, better recovery · − no standout weapon']};
+function sty(f){if(f.sty)return f.sty;const s=(f.d.style||'').toLowerCase();f.sty=s.includes('body puncher')?'bsn':s.includes('peek-a-boo')?'peek':s.includes('flicker')?'flick':s.includes('volume')?'vol':s.includes('shoulder roll')?'shell':s.includes('brawler')?'brawl':s.includes('counter')?'ctr':s.includes('out-boxer')?'out':s.includes('swarm')?'swarm':/slugger|wrecking|heavyweight/.test(s)?'slug':/infight|pressure|snatch/.test(s)?'in':s.includes('speed')?'speed':'all';return f.sty}
 const BTN={jab:'bJab',straight:'bStr',hook:'bHook',upper:'bUp',body:'bBody'};
 const XBEAT={jab:'straight',straight:'hook',hook:'straight',upper:'hook'};
 function sitOf(a,d){
@@ -597,10 +605,10 @@ function punch(f,type,tgt,mods={}){
  if(f.weave>0)return;
  f.guard='none';f.breathe=false;
  const p=P[type],s=stn(f),c=mods.charge||0;let cost=mods.free?0:p.st*(1+c*.5),weak=1;
- const sl=f.ai?0:(f.sl||0);cost*=(1+.7*sl)*(1.35-f.d.sta/100*.55);if(type==='jab'&&sty(f)==='out')cost*=.75;{const y=sty(f);cost*=y==='in'?1.15:y==='swarm'?1.1:y==='slug'&&type!=='jab'?1.05:1}
+ const sl=f.ai?0:(f.sl||0);cost*=(1+.7*sl)*(1.35-f.d.sta/100*.55);if(type==='jab'&&sty(f)==='out')cost*=.75;{const y=sty(f);cost*=y==='vol'?.78:y==='brawl'?1.12:y==='peek'?1.05:y==='in'?1.15:y==='swarm'?1.1:y==='slug'&&type!=='jab'?1.05:1}
  if(f.st<cost)weak=.35;weak*=1-.45*sl;f.st=Math.max(0,f.st-cost);f.stMax=Math.max(40,f.stMax-cost*.06);
  let sp=spf(f)*(mods.speed||1)*(c?.75:1)*(1+.4*sl);if(type==='jab'&&s.jabSpeed)sp*=s.jabSpeed;
- if(f.combo>0&&G.clock-f.lastLand<.8)sp*=.88;if(sty(f)==='speed')sp*=.88;if(sty(f)==='slug')sp*=1.04;if(f.ai)sp*=1.12;
+ if(f.combo>0&&G.clock-f.lastLand<.8)sp*=.88;if(sty(f)==='speed')sp*=.88;if(sty(f)==='slug')sp*=1.04;if(sty(f)==='flick'&&type==='jab')sp*=.9;if(sty(f)==='brawl'&&type==='hook')sp*=1.05;if(f.ai)sp*=1.12;
  const hand=mods.hand||(type==='jab'?'lead':type==='hook'?(f.lastHook==='lead'?'rear':'lead'):'rear');if(type==='hook')f.lastHook=hand;
  f.act={k:'punch',type,tgt,ph:'wind',t:0,dur:{wind:p.s*sp*(f.ai&&type!=='jab'?1.3:1),act:p.a,rec:p.r*sp*(1+.6*sl)},mods,weak,hand};
  if(f.st<=0&&!mods.free){f.exh=1.1;f.exhPop=0;pop('EXHAUSTED!',f,'#ffb84a');if(!f.ai)comEvent('gassed',f,f===A?B:A)}
@@ -642,7 +650,7 @@ function roll(f,o){
 function weave(f,type){if(G.state!=='fight'||busy(f)||f.wcd>0||f.st<4)return;f.guard='none';f.breathe=false;f.chg=null;f.wt=type||'duck';f.weave=.3*stn(f).dodge*(.8+f.d.spd/100*.4)*(.65+.35*stq(f))*(['in','swarm'].includes(sty(f))?1.15:1);f.wcd=.48;f.st-=6;f.wside=Math.random()<.5?-1:1}
 function stance(f){if(busy(f))return;f.si=(f.si+1)%f.d.stances.length;pop(stn(f).n.toUpperCase(),f,'#a89a8c')}
 const rchF=(a,t)=>{const r=(a.rch||172)/172;return t==='jab'||t==='straight'?r:Math.sqrt(r)};
-function reachOf(a,ac){const p=P[ac.type],s=stn(a),m=ac.mods;return p.reach*s.reach*(ac.type==='jab'&&s.jabReach?s.jabReach:1)*(m.reach||1)*(a.d.id==='kuro'?1.1:1)*rchF(a,ac.type)}
+function reachOf(a,ac){const p=P[ac.type],s=stn(a),m=ac.mods;return p.reach*s.reach*(ac.type==='jab'&&s.jabReach?s.jabReach:1)*(m.reach||1)*(a.d.id==='kuro'?1.1:1)*(ac.type==='jab'&&sty(a)==='flick'?1.05:1)*rchF(a,ac.type)}
 function resolve(a,d){
  const ac=a.act,p=P[ac.type],s=stn(a),ds=stn(d),m=ac.mods,dist=dst(a,d);
  let reach=reachOf(a,ac)+(ac.foot>0?14:0);
@@ -656,8 +664,8 @@ function resolve(a,d){
   if(d.wt==='duck'&&ac.type==='upper'){hit(a,d,1.35,'CAUGHT DUCKING');return}
   if(d.wt==='sway'&&ac.type==='hook'){hit(a,d,1.3,'CAUGHT SWAYING');return}
   pop(d.wt==='sway'?'SWAY!':'SLIP!',d,'#4fc3a1');d.ctr=1.05*(d.d.id==='mori'?1.4:1)*(sty(d)==='ctr'?1.3:1);d.ctrT=G.clock;if(!d.ai){G.slow=Math.max(G.slow,ac.type==='jab'?.2:.45);sfx('slip')}d.meter=Math.min(100,d.meter+10);ac.dur.rec+=.15;a.combo=0;sfx('slip');return}
- if(!busy(d)&&!d.act&&head&&!full&&Math.random()<(d.d.spd/100)*(d.ai?.24*diff+.06:.12)*(.35+.65*stq(d))*(a.ht-d.ht>6&&ac.type==='hook'?1.8:1)){pop('MISS',d,'#9fb3c8');ac.dur.rec+=a.ai?.22:.1;a.combo=0;return}
- const idleG=!busy(d)&&d.guard==='none'&&!d.act&&d.weave<=0&&Math.random()<(d.d.def/100)*(head?1:.55)*(d.ai?.5*diff+.18:.3)*(.3+.7*stq(d))*(ac.type==='hook'||ac.type==='upper'?.6:1);
+ if(!busy(d)&&!d.act&&head&&!full&&Math.random()<(d.d.spd/100)*(d.ai?.24*diff+.06:.12)*(.35+.65*stq(d))*(a.ht-d.ht>6&&ac.type==='hook'?1.8:1)*(sty(a)==='brawl'&&ac.type==='hook'?1.3:1)){pop('MISS',d,'#9fb3c8');ac.dur.rec+=a.ai?.22:.1;a.combo=0;return}
+ const idleG=!busy(d)&&d.guard==='none'&&!d.act&&d.weave<=0&&Math.random()<(d.d.def/100)*(head?1:.55)*(d.ai?.5*diff+.18:.3)*(.3+.7*stq(d))*(ac.type==='hook'||ac.type==='upper'?.6:1)*(sty(d)==='peek'&&head?1.5:sty(d)==='shell'&&head&&(ac.type==='jab'||ac.type==='straight')?1.7:sty(d)==='brawl'?.75:1);
  if(idleG)d.guard=head?'high':'low';
  const blk=!busy(d)&&(d.ai?((head&&d.guard==='high')||(!head&&d.guard==='low')):d.guard!=='none');
  if(blk){
@@ -666,11 +674,11 @@ function resolve(a,d){
   if(m.guardBreak||full){d.guard='none';d.stun=.55;pop('GUARD BREAK',d,'#f7c64e');hit(a,d,.6,'');return}
   const b=Math.min(.97,ds.block*Math.min(1.08,.7+d.d.def/100*.45))*(1-(m.pierce||0))*(ac.type==='hook'?.8:1)*(.55+.45*Math.min(1,d.st/40))*(!d.ai&&!head?.75:1);
   d.hp-=p.dmg*pw(a)*(m.dmg||1)*(1-b)*(d.ai?.19:.17);d.st=Math.max(0,d.st-p.dmg*.35);d.meter=Math.min(100,d.meter+3);a.combo=0;
-  push(d,a.dir,6);burst(d,head,'#cfd8e8',5,.5);pop('BLOCK',d,'#a89a8c');if(!d.ai)d.bctr=.6;sfx('block');G.hs=Math.max(G.hs,.02);checkKO(d,a);return}
+  push(d,a.dir,6);burst(d,head,'#cfd8e8',5,.5);pop('BLOCK',d,'#a89a8c');if(sty(d)==='shell'&&head&&(ac.type==='jab'||ac.type==='straight')){d.ctr=.6;d.ctrT=G.clock;pop('ROLL',d,'#7fe0c8')}if(!d.ai)d.bctr=.6;sfx('block');G.hs=Math.max(G.hs,.02);checkKO(d,a);return}
  ac.landed=true;hit(a,d,1,'');
 }
 function push(f,dir,k){f.p.x+=dir.x*k;f.p.z+=dir.z*k;clampF(f)}
-var SBAL={in:1.24,out:.65,ctr:1,slug:1.2,swarm:1.18,speed:.91,all:.89};window.SBAL=SBAL;
+var SBAL={in:1.19,out:.76,ctr:.87,slug:1.21,swarm:1.08,speed:.92,all:.935,bsn:.89,peek:1.35,flick:.62,vol:.91,shell:.88,brawl:1.46};window.SBAL=SBAL;
 function hit(a,d,base,label){
  const ac=a.act,p=P[ac.type],s=stn(a),m=ac.mods,c=m.charge||0;let mult=base*(m.dmg||1)*(s.mod[ac.type]||1)*ac.weak*(1+c*.7),lab=label,col='#f6efe6';
  {let si=ac.sit;if(si&&si.k==='CROSS COUNTER'&&si.act&&si.act.landed)si=null;if(si&&si.k==='SLIP COUNTER'&&a.ctr<=0&&G.clock-(a.ctrT||-9)>1.3)si=null;
@@ -702,6 +710,17 @@ function hit(a,d,base,label){
   if(cs){let m3=cs[1]*(sty(a)==='all'?1.1:1);if(a.ai)m3=1+(m3-1)*.75;mult*=m3;if(!lab){lab=cs[0];col='#ffd76a'}if(!a.ai){G.strs=(G.strs||0)+1}}}
  a.combo=G.clock-a.lastLand<.95?a.combo+1:1;a.lastLand=G.clock;mult*=1+Math.min(sty(a)==='swarm'?.45:.3,(a.combo-1)*(sty(a)==='swarm'?.12:.06));
  if(c>=.98&&!lab){lab='FULL POWER';col='#ffb84a'}
+ {const st=sty(a),sd=sty(d),T=ac.type,pw2=T==='hook'||T==='upper',lng=T==='jab'||T==='straight',dd=dst(a,d);
+  if(st==='bsn')mult*=ac.tgt==='body'?1.25:.88;
+  if(st==='peek'){if(pw2&&dd<115)mult*=1.1;if(lng&&dd>125)mult*=.9}
+  if(st==='flick'){if(T==='jab')mult*=1.1;if(pw2)mult*=.85}
+  if(st==='vol')mult*=.88;
+  if(st==='shell'&&!ac.sitHit)mult*=.92;
+  if(st==='brawl'){if(pw2)mult*=1.15;mult*=.8+Math.random()*.5}
+  if(sd==='peek'&&ac.tgt==='body')mult*=1.1;
+  if(sd==='flick'&&(ac.tgt==='body'||(T==='hook'&&ac.tgt==='head')))mult*=1.1;
+  if(sd==='shell'&&(ac.tgt==='body'||T==='upper'))mult*=1.15;
+  if(sd==='brawl')mult*=1.05}
  mult*=(SBAL[sty(a)]||1);
  dealt(a,d,p.dmg*mult*pw(a),lab,col,ac.tgt,ac.type,ac.hand);
  if(m.push)push(d,a.dir,14);
@@ -709,7 +728,7 @@ function hit(a,d,base,label){
 function dealt(a,d,dmg,lab,col,tgt,type='straight',hand='rear'){
  if(G.lucky&&d===A)dmg*=.6;
  dmg*=1.42-d.d.chin/100*.75;if(d.st<35)dmg*=1+(35-d.st)/35*.3;if(d.exh>0)dmg*=1.15;const ef=dmg*(d.ai?.19:.185);d.hitF=Math.min(1,.4+dmg/25);if(G.story&&d===A)G.story.taken+=dmg;
- if(tgt==='body'){d.body-=ef*1.1;d.st=Math.max(0,d.st-ef*(sty(a)==='in'?1.75:1.5));d.stMax=Math.max(40,d.stMax-ef*.4);d.hp-=ef*.3}else{d.hp-=ef*(1+(d.cut||0)*.07);if(dmg>=15&&Math.random()<.032*dmg/15*(1+(d.cut||0)*.25)){d.cut=Math.min(4,(d.cut||0)+1);pop(d.cut>=3?'BAD CUT!':'CUT!',d,'#ff3b3b');burst(d,true,'#c0101a',10,.8);if(d.cut===1)comEvent('cut',a,d);if(d.cut>=3)comEvent('cutbad',a,d)}}
+ if(tgt==='body'){d.body-=ef*1.1;d.st=Math.max(0,d.st-ef*(sty(a)==='bsn'?2.1:sty(a)==='in'?1.75:1.5));d.stMax=Math.max(40,d.stMax-ef*.4);d.hp-=ef*.3}else{d.hp-=ef*(1+(d.cut||0)*.07);if(dmg>=15&&Math.random()<.032*dmg/15*(1+(d.cut||0)*.25)){d.cut=Math.min(4,(d.cut||0)+1);pop(d.cut>=3?'BAD CUT!':'CUT!',d,'#ff3b3b');burst(d,true,'#c0101a',10,.8);if(d.cut===1)comEvent('cut',a,d);if(d.cut>=3)comEvent('cutbad',a,d)}}
  a.rd.dmg+=dmg;a.rd.land++;a.tot.land++;a.meter=Math.min(100,a.meter+6);d.sweat=Math.min(1,d.sweat+.02);
  push(d,a.dir,6+dmg*1.3);d.snap=Math.min(1,.35+dmg/20);d.snapK=tgt==='body'?'body':type;d.snapS=(hand==='lead'?1:-1)*(a.d.stances[a.si]==='south'?-1:1);
  G.shake=Math.min(1,dmg/20);G.hs=Math.max(G.hs,dmg>=14?.055:.025);sfx('hit',Math.min(1.5,dmg/13));
@@ -774,7 +793,7 @@ function clampF(f){f.p.x=Math.max(-LIM,Math.min(LIM,f.p.x));f.p.z=Math.max(-LIM,
 function upd(f,o,dt){
  const s=stn(f);
  f.exh=Math.max(0,(f.exh||0)-dt);f.sl=f.pr?Math.max(0,Math.min(1,(f.pr.filter(t=>G.clock-t<1.3).length-3)/4)):0;
- f.wcd=Math.max(0,f.wcd-dt*(f.d.id==='kise'?2:1));f.weave=Math.max(0,f.weave-dt);f.ctr=Math.max(0,f.ctr-dt);f.bctr=Math.max(0,(f.bctr||0)-dt);f.parry=Math.max(0,f.parry-dt);f.phantom=Math.max(0,f.phantom-dt);f.rocked=Math.max(0,f.rocked-dt);
+ f.wcd=Math.max(0,f.wcd-dt*(f.d.id==='kise'?2:1)*(sty(f)==='peek'?1.5:1));f.weave=Math.max(0,f.weave-dt);f.ctr=Math.max(0,f.ctr-dt);f.bctr=Math.max(0,(f.bctr||0)-dt);f.parry=Math.max(0,f.parry-dt);f.phantom=Math.max(0,f.phantom-dt);f.rocked=Math.max(0,f.rocked-dt);
  f.snap=Math.max(0,f.snap-dt*2.6);f.lag+=(f.hp-f.lag)*Math.min(1,dt*1.5);f.sweat=Math.min(1,f.sweat+dt*.004);
  if(G.clock-f.lastLand>1.1)f.combo=0;
  if(!f.down){const dx=o.p.x-f.p.x,dz=o.p.z-f.p.z,l=Math.hypot(dx,dz)||1;f.dir={x:dx/l,z:dz/l}}
@@ -782,7 +801,7 @@ function upd(f,o,dt){
  if(f.stun>0){f.stun-=dt;return}
  if(f.down)return;
  const bodyF=.45+.55*Math.max(0,f.body)/100,gF=f.guard!=='none'?.5:1;
- f.st=Math.min(f.stMax,f.st+dt*(f.breathe?(f.ai?13:22):dst(A,B)>200?22:dst(A,B)>150?14:9)*s.regen*bodyF*gF*(f.d.sta/85)*(f.d.id==='sorel'?1.3:1)*(sty(f)==='all'?1.1:sty(f)==='in'?.9:sty(f)==='swarm'?.92:1)*(f.act||f.chg?0:1));
+ f.st=Math.min(f.stMax,f.st+dt*(f.breathe?(f.ai?13:22):dst(A,B)>200?22:dst(A,B)>150?14:9)*s.regen*bodyF*gF*(f.d.sta/85)*(f.d.id==='sorel'?1.3:1)*(sty(f)==='vol'?1.1:sty(f)==='peek'?.96:sty(f)==='brawl'?.9:sty(f)==='all'?1.1:sty(f)==='in'?.9:sty(f)==='swarm'?.92:1)*(f.act||f.chg?0:1));
  if(f.act){const a=f.act;a.t+=dt;
   if(a.k==='dash'){f.p.x+=f.dir.x*a.dist/a.dur.wind*dt;f.p.z+=f.dir.z*a.dist/a.dur.wind*dt}
   if(a.k==='punch'&&a.ph==='wind'){const rc=reachOf(f,a),d=dst(f,o),need=d-rc*.82;if(need>0&&need<95&&d>80){const k=Math.min(need/Math.max(.04,a.dur.wind-a.t),420);f.p.x+=f.dir.x*k*dt;f.p.z+=f.dir.z*k*dt}else if((a.mods.push||a.mods.charge)&&d>85){f.p.x+=f.dir.x*90*dt;f.p.z+=f.dir.z*90*dt}}
@@ -1888,6 +1907,7 @@ function setVenue(k){k=k||'arena';if(k===VEN)return;
   const bg=k==='gym'?'#1a1512':'#0c0a09';scene.background.set(bg);scene.fog.color.set(bg);scene.fog.density=k==='gym'?.018:.03;key.intensity=k==='gym'?1.6:2.2}
  VEN=k}
 window.__venue=setVenue;
+window.__LOOK=()=>LOOK;window.__BIO=()=>BIO;
 
 // =================== HEADS: one sculpted skull, real eyes, hair that sits on the head ===================
 // head-local frame: +x forward (face), +y up, +z to the character's left
@@ -2639,29 +2659,30 @@ const TRAITS=[
  ['feint','bites on every feint','He reacts to every feint, every twitch'],
 ];
 let seq=0;
-function gen(L,o={}){const fx=Math.random()<(L>.78?.65:L>.6?.3:.08),f=fx?pk(FX):null;
+function gen(L,o={}){const arch=o.tpl||o.arch!==undefined?(o.arch||''):Math.random()<.5?pk(ARCHK):'';const fx=Math.random()<(L>.78?.65:L>.6?.3:.08),f=fx?pk(FX):null;
  const st=k=>cl(Math.round(28+L*64+rnd(-6,6)+(k==='chin'?4:0)),22,99);
  const w=Math.max(0,Math.round(L*30+rnd(-2,4))),l=Math.max(0,Math.round(rnd(0,7)*(1.1-L))),id='o3'+(C.seq=(C.seq||0)+1);
  const tr=shuf(TRAITS).slice(0,3).map(t=>t[0]);
- return Object.assign({id,name:f?f[0]+' '+f[1]:pk(FN)+' '+pk(LN),from:f?f[2]:pk(['Osaka','Nagoya','Sendai','Fukuoka','Sapporo','Kobe','Hiroshima','Okinawa','Chiba','Yokohama','Kumamoto','Niigata','Kagoshima','Matsuyama']),nick:pk(NK),tpl:pk(TPLS),L,
+ return Object.assign({id,name:f?f[0]+' '+f[1]:pk(FN)+' '+pk(LN),from:f?f[2]:pk(['Osaka','Nagoya','Sendai','Fukuoka','Sapporo','Kobe','Hiroshima','Okinawa','Chiba','Yokohama','Kumamoto','Niigata','Kagoshima','Matsuyama']),nick:pk(NK),tpl:arch?ARCH[arch].tpl:pk(TPLS),arch,L,
   s:{pow:st('pow'),spd:st('spd'),def:st('def'),sta:st('sta'),chin:st('chin')},w,l,ko:Math.round(w*rnd(.3,.75)),age:ri(20,33),ht:167+ri(-6,8),rchD:ri(-5,9),tr,known:[],
   look:{sk:pk(['#e3b48a','#f0c9a4','#d9a77d','#c98e62','#f3d2b6','#8a5a3a','#efc39c','#6e4128','#a8714a']),hair:pk(['#1a1210','#2a2a33','#3a2418','#111','#5a3a22','#c9a46a']),hs:pk(['short','slick','buzz','fade','spike','wild','bald']),acc:pk(['#ffffff','#f7c64e','#1a1a1a','#2f6fd6','#3aa05a'])},
   col:pk(['#2f6fd6','#3aa05a','#7a3ad6','#d6a02f','#2fb0b0','#b03a6a','#6a6a6a','#d65a2f']),aura:pk(['#5ab8ff','#b994e6','#7fe0c8','#ffb27a','#e0e0e0'])},o)}
 function npc(L,o){const g=gen(L,o);C.F[g.id]=g;return g.id}
 const SIGN=['Undertow','Cold Iron','Lantern Hook','Night Ferry','Rising Tide','Sledgehammer','Paper Cut','Black Rain','Breakwater','Riptide','Low Tide Hook','Iron Gate'];
-function regOpp(o){const t=R.find(x=>x.id===o.tpl)||R[0];LOOK[o.id]=o.look;
- BIO[o.id]={nick:o.nick,aura:o.aura,rec:`${o.w}-${o.l} · ${o.ko} KO`,ht:(o.ht||170)+' cm',rch:((o.ht||170)+(o.rchD||2))+' cm',age:o.age,from:o.from,quote:o.quote||'Nothing personal.',origin:o.origin||`${o.name} comes out of ${o.from} with ${o.w} wins`,style:t.style};
+function regOpp(o){const t=R.find(x=>x.id===o.tpl)||R[0],ar=o.arch&&ARCH[o.arch],sS=ar?ar.style:t.style;LOOK[o.id]=o.look;
+ BIO[o.id]={nick:o.nick,aura:o.aura,rec:`${o.w}-${o.l} · ${o.ko} KO`,ht:(o.ht||170)+' cm',rch:((o.ht||170)+(o.rchD||2))+' cm',age:o.age,from:o.from,quote:o.quote||'Nothing personal.',origin:o.origin||`${o.name} comes out of ${o.from} with ${o.w} wins`,style:sS};
  const sig=o.L>.55&&!o.nosig;
- return{cls:'feather',id:o.id,name:o.name,style:t.style,col:o.col,pow:o.s.pow,spd:o.s.spd,def:o.s.def,sta:o.s.sta,chin:o.s.chin,stances:t.stances,sp:sig?{n:o.sig||pk(SIGN),d:''}:{n:'—',d:''},spk:sig?(t.spk||t.id):'none',pas:'',ai:t.ai,roll:!!o.roll}}
+ return{cls:'feather',id:o.id,name:o.name,style:sS,col:o.col,pow:o.s.pow,spd:o.s.spd,def:o.s.def,sta:o.s.sta,chin:o.s.chin,stances:t.stances,sp:sig?{n:o.sig||pk(SIGN),d:''}:{n:'—',d:''},spk:sig?(t.spk||t.id):'none',pas:'',ai:ar?ar.ai:t.ai,roll:!!o.roll}}
 const STY={
  in:{n:'Swarmer',tpl:'arai',d:'Inside, low, relentless. You walk through fire to get to the body.',sig:'Fishhook',aura:'#ff6a3a',s:{pow:36,spd:30,def:28,sta:38,chin:40}},
  out:{n:'Out-boxer',tpl:'kuro',d:'Long jab, quick feet, never where they swing.',sig:'Tide Line',aura:'#5ab8ff',s:{pow:28,spd:38,def:34,sta:34,chin:32}},
  ctr:{n:'Counter-puncher',tpl:'mori',d:'Patient. You make them miss and make them pay.',sig:'Slack Water',aura:'#7fe0c8',s:{pow:32,spd:34,def:38,sta:32,chin:34}}};
-function meD(pen={}){const st=STY[C.style],t=R.find(x=>x.id===st.tpl),s=C.s;
+{const SG={bsn:['Rib Breaker','#ff9a4a'],peek:['Bob and Weave','#ff6a8a'],flick:['Whip Line','#9ad0ff'],vol:['Downpour','#ffd76a'],shell:['Turnstile','#b994e6'],brawl:['Haymaker','#ff5a3a']};for(const k in ARCH){const a=ARCH[k];STY[k]={n:a.n,tpl:a.tpl,arch:k,d:a.d,sig:SG[k][0],aura:SG[k][1],s:{...a.s}}}}
+function meD(pen={}){const st=STY[C.style],t=R.find(x=>x.id===st.tpl),s=C.s,ar=st.arch&&ARCH[st.arch];
  LOOK.me=C.look;BIO.me={nick:C.nick||'The Delivery Boy',aura:st.aura,rec:`${C.rec.w}-${C.rec.l}${C.rec.d?'-'+C.rec.d:''} · ${C.rec.ko} KO`,ht:(C.ht||168)+' cm',rch:(C.rch||171)+' cm',age:C.age,from:'Koto, Tokyo',quote:'Ask me again after the fight.',origin:`${C.name} was delivering okonomiyaki for his mother's shop in Sumida when he walked into Hayabusa Gym and put its best prospect on the canvas`,style:st.d};
  const f=k=>cl(Math.round(s[k]+(pen[k]||0)),12,99);
- return{cls:'feather',id:'me',name:C.name,style:t.style,col:'#e8e2d4',pow:f('pow'),spd:f('spd'),def:f('def'),sta:f('sta'),chin:cl(Math.round(s.chin-C.brain*.3+(pen.chin||0)),10,99),stances:t.stances,
-  sp:C.sig?{n:st.sig,d:''}:{n:'—',d:'Not learned yet.'},spk:C.sig?(t.spk||t.id):'none',pas:'',ai:t.ai,roll:false}}
+ return{cls:'feather',id:'me',name:C.name,style:ar?ar.style:t.style,col:'#e8e2d4',pow:f('pow'),spd:f('spd'),def:f('def'),sta:f('sta'),chin:cl(Math.round(s.chin-C.brain*.3+(pen.chin||0)),10,99),stances:t.stances,
+  sp:C.sig?{n:st.sig,d:''}:{n:'—',d:'Not learned yet.'},spk:C.sig?(t.spk||t.id):'none',pas:'',ai:ar?ar.ai:t.ai,roll:false}}
 const ovr=()=>Math.round((C.s.pow+C.s.spd+C.s.def+C.s.sta+C.s.chin)/5);
 const oOvr=o=>o&&o.s?Math.round((o.s.pow+o.s.spd+o.s.def+o.s.sta+o.s.chin)/5):Math.round((o?o.L:.5)*64+28);
 // ---------- rankings (lists of fighter ids; 'me' is you) ----------
@@ -3037,7 +3058,7 @@ function txt(from,gen,wk){const t=typeof gen==='string'?(NR.seen(gen,strip())?nu
 // =================== CAREER: weeks, fights, interviews, consequences ===================
 const KINDN={test:'Pro test',c:'4-rounder',b:'6-rounder',cup1:'Rookie King quarter-final',cup2:'Rookie King semi-final',cup3:'Rookie King final',rk:'Ranked bout',nat:'National title',def:'Title defence',pac:'Pan-Pacific title',wr:'World-ranked bout',elim:'Final eliminator',world:'WORLD TITLE',spar:'Sparring',ug:'Underground'};
 const RNDS={test:2,c:3,b:4,cup1:4,cup2:4,cup3:4,rk:5,nat:6,def:6,pac:6,wr:6,elim:6,world:8,spar:2,ug:2};
-function newCareer(name,style,look,ht){C={v:3,name,first:name.split(' ')[0],style,look,ht:ht||168,rch:(ht||168)+({in:-1,out:6,ctr:2}[style]),week:0,age:19,s:{...STY[style].s},fat:0,money:40000,stage:'pre',
+function newCareer(name,style,look,ht){C={v:3,name,first:name.split(' ')[0],style,look,ht:ht||168,rch:(ht||168)+({in:-1,out:6,ctr:2}[style]??(ARCH[style]?ARCH[style].rch:2)),week:0,age:19,s:{...STY[style].s},fat:0,money:40000,stage:'pre',
  rec:{w:0,l:0,d:0,ko:0},cw:0,hype:5,fame:0,brain:0,inj:null,susp:0,fight:null,offers:null,belts:[],belt:null,defs:0,rel:{ge:5,sa:5,mo:40,so:40,ka:30},grudge:{},f:{},seen:{},dl:{},log:[],hist:[],streak:0,talk:{},sig:false,nick:'',unread:0,tests:0};
  meCast();initWorld();save()}
 // ---------- weekly clock ----------
@@ -4027,7 +4048,7 @@ body.scn #s3h{visibility:hidden!important}#s3h{position:fixed;inset:0;z-index:10
 #s3t input[type=text]{width:100%;padding:12px;border-radius:10px;border:1px solid #ffffff22;background:#000;color:#fff;font:600 16px Inter;user-select:text;-webkit-user-select:text}
 #s3t .ops{display:flex;gap:6px;flex-wrap:wrap}#s3t .ops button{padding:8px 11px;border-radius:10px;background:#ffffff0d;border:1px solid #ffffff14;font:600 12px Inter;color:#d9ccbb}#s3t .ops button.on{background:#f6efe6;color:#0b0807}
 #s3t .sw{width:30px;height:30px;border-radius:50%;border:2px solid #0000}#s3t .sw.on{border-color:#fff}
-#s3t .sty{display:grid;gap:6px}#s3t .sty button{text-align:left;padding:10px 12px;border-radius:10px;background:#ffffff0a;border:1px solid #ffffff14;color:#e8dccb}#s3t .sty button b{display:block;font:700 13.5px Inter;color:#fff}#s3t .sty button i{font-style:normal;font:500 11.5px Inter;color:#a89a8c}#s3t .sty button.on{border-color:#f7c64e;background:#2a1e14}
+#s3t .sty{display:grid;gap:6px}#s3t .sty button{text-align:left;padding:10px 12px;border-radius:10px;background:#ffffff0a;border:1px solid #ffffff14;color:#e8dccb}#s3t .sty button b{display:block;font:700 13.5px Inter;color:#fff}#s3t .sty button i{font-style:normal;font:500 11.5px Inter;color:#a89a8c}#s3t .sty button.on{border-color:#f7c64e;background:#2a1e14}#s3t .sty{grid-template-columns:1fr 1fr}#s3t .sty button{padding:8px 10px}#s3t .sty button b{font-size:12.5px}#s3t .sty button i{display:block;font-size:10.5px;line-height:1.3;margin-top:2px}
 #s3t input[type=range]{width:100%}
 #s3t .hall{width:min(92vw,380px);margin-top:10px;font:500 12px Inter;color:#a89a8c;text-align:center}
 </style>`);
