@@ -373,7 +373,7 @@ body.fit #com i{display:none}body.fit #com b{display:inline;font-size:9.5px;marg
 <script>
 {
 const $=id=>document.getElementById(id);
-const VER='3.2',VER_D='Dec 17';
+const VER='3.3',VER_D='Dec 17';
 const P={
  jab:{n:'Jab',dmg:4,st:3,s:.11,a:.07,r:.17,reach:150},
  straight:{n:'Straight',dmg:9,st:7,s:.2,a:.08,r:.28,reach:145},
@@ -1005,10 +1005,54 @@ const TRACKS={
    if(sec&&b%4===2)bassS(t,R-12+ch.r,st*1.8,.9,1.2);
    if((sec===1||sec===3)&&[0,3,6,10,12].includes(b))brass(t,ch.v.map(o=>R+12+o),st*1.4,.9);
    if(sec===2&&b===0)pad(t,ch.v.map(o=>R+12+o),st*16,1,1800);if(bar%8===7&&b===0&&sec!==3)riser(t,st*16);if(bar%8===0&&b===0)crash(t,.8);
-   if(sec===3){const e=mel[(bar%8)*16+b];if(e)lead(t,R+24+e.m,st*e.d,.8)}}}};
-const ROT={menu:['bridge','canal','shuffle','pressure','footwork','rounds'],fight:['pressure','rounds','shuffle','footwork']};
-const WALK_G={slug:'pressure',in:'rounds',swarm:'footwork',speed:'canal',out:'canal',ctr:'shuffle',all:'rounds'};
-let rotI={menu:0,fight:0};try{const s=JSON.parse(localStorage.getItem('rs_trk')||'{}');rotI.menu=s.menu||0;rotI.fight=s.fight||0}catch(e){}
+   if(sec===3){const e=mel[(bar%8)*16+b];if(e)lead(t,R+24+e.m,st*e.d,.8)}}},
+ rain:{n:'Rain on Sumida',kind:'menu',bpm:72,sw:.18,root:52,sc:SCL.min,gain:.7,seed:101,
+  prog:[CH(0,[0,3,7,10]),CH(-4,[-4,0,3,7]),CH(-7,[-7,-3,0,4]),CH(-5,[-5,-2,2,5])],
+  play(b,bar,t,st,sec,ch,R,mel){if(Math.random()<.6)crackle(t+Math.random()*st);
+   if(b===0)ch.v.forEach((o,i)=>epiano(t+i*.03,R+o,st*14,.5));if(b===8&&sec)epiano(t,R+12+ch.v[2],st*6,.3);
+   if(sec>=2){if(b===0)kick(t,.55);if(b===8)snare(t,.32);if(b%4===2)hat(t,.25)}
+   if(sec>=1&&b===0)bassS(t,R-12+ch.r,st*14,.55,.35);
+   if(sec===1||sec===3){const e=mel[(bar%8)*16+b];if(e)epiano(t,R+12+e.m,st*e.d*1.4,.4)}}},
+ dawn:{n:'6 A.M. Roadwork',kind:'menu',bpm:88,sw:0,root:50,sc:SCL.dor,gain:.44,seed:113,
+  prog:[CH(0,[0,3,7,10]),CH(5,[5,9,12,15]),CH(-2,[-2,2,5,9]),CH(3,[3,7,10,14])],
+  play(b,bar,t,st,sec,ch,R,mel){const arp=[0,2,1,3,2,1,3,2];pluck(t,R+12+ch.v[arp[b%8]],st*1.6,b%4===0?.7:.45);
+   if(b===0)pad(t,ch.v.map(o=>R+o),st*16,.8,1100);
+   if(sec){if(b===0||b===7||b===10)kick(t,.6);if(b===4||b===12)clap(t,.45);if(b%2===1)hat(t,.3)}
+   if(sec&&(b===0||b===10))bassS(t,R-12+ch.r,st*5,.6,.6);
+   if(sec===2||sec===3){const e=mel[(bar%8)*16+b];if(e)lead(t,R+24+e.m,st*e.d,.6,'triangle')}}},
+ ferry:{n:'Last Ferry',kind:'menu',bpm:64,sw:0,root:48,sc:SCL.min,gain:.55,seed:127,
+  prog:[CH(0,[0,7,10,15]),CH(-4,[-4,3,7,12]),CH(-2,[-2,5,9,14]),CH(-7,[-7,0,3,8])],
+  play(b,bar,t,st,sec,ch,R,mel){if(b===0)pad(t,ch.v.map(o=>R+o),st*16,1.2,sec===2?2200:1200);
+   if(b===0)bassS(t,R-24+ch.r,st*15,.45,.25);
+   if(sec&&b%8===4)epiano(t,R+24+ch.v[(bar+b)%4],st*6,.25);
+   if(sec>=1){const e=mel[(bar%8)*16+b];if(e&&e.d>=2)lead(t,R+12+e.m,st*e.d*1.3,.55,'sine')}
+   if(sec===3&&b===0&&bar%2===0)kick(t,.4)}},
+ neon:{n:'Kinshicho Neon',kind:'menu',bpm:108,sw:0,root:45,sc:SCL.min,gain:.4,seed:139,
+  prog:[CH(0,[0,3,7,12]),CH(-4,[-4,0,3,8]),CH(-7,[-7,-4,0,5]),CH(-5,[-5,-1,2,7])],
+  play(b,bar,t,st,sec,ch,R,mel){if(b===0)pad(t,ch.v.map(o=>R+12+o),st*16,.9,1800);
+   if(b%2===0)bassS(t,R-12+ch.r+(b%8===6?12:0),st*1.7,.65,1.1);
+   if(sec){if(b%4===0)kick(t,.75);if(b===4||b===12)clap(t,.65);if(b%2===1)hat(t,.4);if(bar%8===0&&b===0)crash(t,.5)}
+   if(sec===1||sec===3){const arp=[0,1,2,3,1,2,3,1];pluck(t,R+24+ch.v[arp[b%8]],st*1.4,.5)}
+   if(sec===2||sec===3){const e=mel[(bar%8)*16+b];if(e)lead(t,R+24+e.m,st*e.d,.75,'square')}}},
+ grill:{n:'Okonomiyaki Shift',kind:'menu',bpm:90,sw:.3,root:51,sc:SCL.dor,gain:.48,seed:151,
+  prog:[CH(0,[0,3,7,10,14]),CH(5,[5,8,12,15]),CH(-2,[-2,2,5,9]),CH(-5,[-5,-2,2,5,9])],
+  play(b,bar,t,st,sec,ch,R,mel){if(Math.random()<.45)crackle(t+Math.random()*st);
+   if(b===0)ch.v.forEach((o,i)=>epiano(t+i*.02,R+o,st*7,.45));if(b===10)ch.v.slice(1,4).forEach((o,i)=>epiano(t+i*.02,R+o,st*4,.32));
+   if(b===0||b===9)kick(t,.85);if(b===3&&bar%2)kick(t,.4);if(b===4||b===12)snare(t,.65);if(b%2===0)hat(t,b%4===2?.45:.25);if(b===14&&bar%2)hat(t,.3,1);
+   if(b===0||b===9)bassS(t,R-12+ch.r,st*(b===0?6:4),.75,.45);
+   if(sec===3||(sec===1&&bar%8>=4)){const e=mel[(bar%8)*16+b];if(e)epiano(t,R+12+e.m,st*e.d*1.2,.4)}}},
+ tape:{n:'Old Fight Tapes',kind:'menu',bpm:82,sw:.22,root:46,sc:SCL.min,gain:.44,seed:163,
+  prog:[CH(0,[0,3,7]),CH(-2,[-2,2,5]),CH(-4,[-4,0,3]),CH(-5,[-5,-1,2])],
+  play(b,bar,t,st,sec,ch,R,mel){if(Math.random()<.5)crackle(t+Math.random()*st);
+   if(b===0)ch.v.forEach((o,i)=>epiano(t+i*.015,R+12+o,st*10,.4));
+   if(sec){if(b===0||b===7)kick(t,.7);if(b===4||b===12)snare(t,.5);if(b%2===0)hat(t,.3)}
+   if(sec===2&&(b===0||b===6)&&bar%2===0)brass(t,ch.v.map(o=>R+12+o),st*(b===0?4:2),.6);
+   if(b===0||b===10)bassS(t,R-12+ch.r,st*5,.6,.4);
+   if(sec===3&&bar%4===3&&b===12)scratch(t);
+   if(sec===1||sec===3){const e=mel[(bar%8)*16+b];if(e)lead(t,R+24+e.m,st*e.d,.55,'triangle')}}}};
+const ROT={menu:['bridge','rain','grill','canal','dawn','tape','neon','ferry'],fight:['pressure','rounds','shuffle','footwork']};
+const WALK_G={slug:'pressure',in:'rounds',swarm:'footwork',speed:'footwork',out:'shuffle',ctr:'shuffle',all:'rounds'};
+let rotI={menu:0,fight:0};try{const s=JSON.parse(localStorage.getItem('rs_trk')||'{}');rotI.menu=(s.menu||0)%8;rotI.fight=s.fight||0}catch(e){}
 function pickTrk(kind){const a=ROT[kind],id=a[rotI[kind]%a.length];rotI[kind]=(rotI[kind]+1)%a.length;try{localStorage.setItem('rs_trk',JSON.stringify(rotI))}catch(e){}return id}
 function setTrk(id,o={}){const T=TRACKS[id];mus.trk=Object.assign({},T,o);mus.trk.mel=genMel(mus.trk.seed,mus.trk.sc,id==='footwork'||id==='rounds'?.7:.5);mus.step=0;mus.bar0=o.startSec?o.startSec*8:0;mus.next=AC.currentTime+.08;
  if(BUS.dlyNode)BUS.dlyNode.delayTime.setValueAtTime(60/mus.trk.bpm*.75,AC.currentTime);if(!o.walk)npShow(mus.trk.n)}
