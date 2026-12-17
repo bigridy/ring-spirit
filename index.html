@@ -1996,11 +1996,12 @@ function title(){$('sel').classList.add('hide');$('sty').classList.remove('hide'
  if(sv)$('sc_x').onclick=()=>{const code='RS1:'+btoa(unescape(encodeURIComponent(JSON.stringify({c:sv,h:hall}))));t.value=code;t.select();
   const ok=()=>msg('Copied. Open the other version, go to Story Mode, paste it in the box and tap Load.');
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).then(ok,()=>{try{document.execCommand('copy');ok()}catch(e){msg('Select the code in the box and copy it.')}});else{try{document.execCommand('copy');ok()}catch(e){msg('Select the code in the box and copy it.')}}};
- $('sc_l').onclick=()=>{const v=t.value.trim();if(!v.startsWith('RS1:')){msg('That is not a Ring Spirit save code.');return}
-  try{const d=JSON.parse(decodeURIComponent(escape(atob(v.slice(4)))));if(!d.c||!d.c.name)throw 0;
+ $('sc_l').onclick=()=>{const raw=t.value.replace(/[\s\u200b\u00a0]+/g,''),mm=raw.match(/RS1[:：]([A-Za-z0-9+/_-]+=*)/);if(!mm){msg(raw?'That is not a Ring Spirit save code. It should start with RS1:':'Paste your save code in the box first.');return}
+  let b64=mm[1].replace(/-/g,'+').replace(/_/g,'/');while(b64.length%4)b64+='=';
+  try{const d=JSON.parse(decodeURIComponent(escape(atob(b64))));if(!d.c||!d.c.name)throw 0;
    if(sv&&!confirm('Replace your current career with '+d.c.name+'?'))return;
    localStorage.setItem(KEY,JSON.stringify(d.c));if(d.h&&d.h.length){let cur=[];try{cur=JSON.parse(localStorage.getItem(HALL)||'[]')}catch(e){}const m=[...d.h,...cur].filter((x,i,a)=>a.findIndex(y=>JSON.stringify(y)===JSON.stringify(x))===i).slice(0,12);localStorage.setItem(HALL,JSON.stringify(m))}
-   title()}catch(e){msg('That code did not work. Make sure you copied the whole thing.')}}}
+   title()}catch(e){msg('That code is cut off or damaged ('+raw.length+' characters pasted). Copy it again and make sure you get the whole thing.')}}}
 function create(){let st='in',ht=168,lk={sk:SKN[0],hair:HRC[0],hs:'short',acc:'#ffffff'};
  const draw=()=>{W(`<h1>NEW <span>CAREER</span></h1><div class="sub">Eighteen years old. Oshima Canal District. Featherweight.</div>
  <h2>Your name</h2><input id="cn" maxlength="22" placeholder="First Last" value="${$('cn')?$('cn').value:''}">
