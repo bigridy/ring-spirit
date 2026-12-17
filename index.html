@@ -1993,12 +1993,17 @@ function title(){$('sel').classList.add('hide');$('sty').classList.remove('hide'
  $('sc_n').onclick=()=>{if(sv&&!confirm('Start over? Your current career will be lost.'))return;create()};
  $('sc_b').onclick=()=>{$('sty').classList.add('hide');$('sel').classList.remove('hide')};
  const t=$('sc_t'),msg=x=>$('sc_m').textContent=x;
- if(sv)$('sc_x').onclick=()=>{const code='RS1:'+btoa(unescape(encodeURIComponent(JSON.stringify({c:sv,h:hall}))));t.value=code;t.select();
-  const ok=()=>msg('Copied. Open the other version, go to Story Mode, paste it in the box and tap Load.');
-  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).then(ok,()=>{try{document.execCommand('copy');ok()}catch(e){msg('Select the code in the box and copy it.')}});else{try{document.execCommand('copy');ok()}catch(e){msg('Select the code in the box and copy it.')}}};
- $('sc_l').onclick=()=>{const raw=t.value.replace(/[\s\u200b\u00a0]+/g,''),mm=raw.match(/RS1[:：]([A-Za-z0-9+/_-]+=*)/);if(!mm){msg(raw?'That is not a Ring Spirit save code. It should start with RS1:':'Paste your save code in the box first.');return}
-  let b64=mm[1].replace(/-/g,'+').replace(/_/g,'/');while(b64.length%4)b64+='=';
-  try{const d=JSON.parse(decodeURIComponent(escape(atob(b64))));if(!d.c||!d.c.name)throw 0;
+ const b64u=u8=>{let s='';for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},
+  ub64=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+ const pack=async o=>{const raw=new TextEncoder().encode(JSON.stringify(o));if(window.CompressionStream){const z=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());return 'RS2:'+b64u(z)}return 'RS1:'+b64u(raw)};
+ const unpack=async(k,body)=>{let u=ub64(body);if(k==='2'){u=new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}return JSON.parse(new TextDecoder().decode(u))};
+ if(sv)$('sc_x').onclick=async()=>{let code;try{code=await pack({c:sv,h:hall})}catch(e){msg('Could not make a code on this device.');return}t.value=code;t.focus();t.select();try{t.setSelectionRange(0,code.length)}catch(e){}
+  const ok=()=>msg('Copied ('+code.length+' characters). In the app: Story Mode → paste in this box → Load save code.');
+  let done=false;try{done=document.execCommand('copy')}catch(e){}
+  if(done)ok();else if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).then(ok,()=>msg('Your browser blocked copying. Press and hold the code in the box → Select All → Copy.'));else msg('Press and hold the code in the box → Select All → Copy.')};
+ $('sc_l').onclick=async()=>{const raw=t.value.replace(/[\s\u200b\u00a0]+/g,''),mm=raw.match(/RS([12])[:：]([A-Za-z0-9+/_-]+=*)/);
+  if(!mm){msg(raw?'That is not a save code. It should start with RS2: (you pasted '+raw.length+' characters starting "'+raw.slice(0,12)+'")':'Paste your save code in the box first.');return}
+  try{const d=await unpack(mm[1],mm[2]);if(!d.c||!d.c.name)throw 0;
    if(sv&&!confirm('Replace your current career with '+d.c.name+'?'))return;
    localStorage.setItem(KEY,JSON.stringify(d.c));if(d.h&&d.h.length){let cur=[];try{cur=JSON.parse(localStorage.getItem(HALL)||'[]')}catch(e){}const m=[...d.h,...cur].filter((x,i,a)=>a.findIndex(y=>JSON.stringify(y)===JSON.stringify(x))===i).slice(0,12);localStorage.setItem(HALL,JSON.stringify(m))}
    title()}catch(e){msg('That code is cut off or damaged ('+raw.length+' characters pasted). Copy it again and make sure you get the whole thing.')}}}
