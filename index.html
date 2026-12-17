@@ -373,7 +373,7 @@ body.fit #com i{display:none}body.fit #com b{display:inline;font-size:9.5px;marg
 <script>
 {
 const $=id=>document.getElementById(id);
-const VER='3.3',VER_D='Dec 17';
+const VER='3.4',VER_D='Dec 17';
 const P={
  jab:{n:'Jab',dmg:4,st:3,s:.11,a:.07,r:.17,reach:150},
  straight:{n:'Straight',dmg:9,st:7,s:.2,a:.08,r:.28,reach:145},
@@ -2607,7 +2607,8 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #s3v .loc.on{opacity:1}#s3v .loc b{display:block;font:500 10px Inter;letter-spacing:.2em;color:#c9a46a;margin-top:4px}
 #s3v .skp{position:absolute;top:calc(env(safe-area-inset-top) + 7vh + 8px);right:12px;padding:7px 12px;border-radius:16px;background:#0008;border:1px solid #ffffff22;font:700 10.5px Inter;letter-spacing:.08em;color:#e8dccb}
 #s3v .sub{max-width:760px;width:100%;margin:0 auto;padding:0 18px 10px;text-align:center}
-#s3v .who{display:inline-block;font:800 11px Inter;letter-spacing:.24em;text-transform:uppercase;margin-bottom:8px;padding:3px 10px;border-radius:3px;background:#0009;border-left:3px solid currentColor}
+#s3v .who .rl{display:inline-block;margin-left:9px;padding:2px 9px 2px;border-radius:999px;background:#ffffff14;border:1px solid #ffffff30;color:#efe4d4;font:600 10.5px/1.25 Inter;letter-spacing:.02em;text-transform:none;vertical-align:1px}
+.who{display:inline-block;font:800 11px Inter;letter-spacing:.24em;text-transform:uppercase;margin-bottom:8px;padding:3px 10px;border-radius:3px;background:#0009;border-left:3px solid currentColor}
 #s3v .txt{font:500 clamp(16px,2.3vw,21px)/1.5 Inter;color:#fbf5ec;text-shadow:0 2px 3px #000,0 0 18px #000c;min-height:3em;white-space:pre-line}
 #s3v .txt.nar{font:italic 500 clamp(17px,2.5vw,23px)/1.55 'Cormorant Garamond',Georgia,serif;color:#efe2cc;letter-spacing:.01em}
 #s3v .txt.thought{font-style:italic;color:#dfe8ff}
@@ -2655,6 +2656,20 @@ function flash(){const f=$('s3flash');f.style.transition='none';f.style.opacity=
 // ---------- scene player ----------
 let SC=null,typer=null,full='';
 const T_=s=>String(s).replace(/\{n\}/g,C?C.first:'kid').replace(/\{N\}/g,C?C.name:'');
+
+// who someone is to you, and how things stand right now
+function tieOf(k){const f=C?C.f:{},fo=C&&C.fight&&C.fight.o;if(fo&&fo===k)return 'Your next opponent';
+ const T={ge:f.raul?'Your old coach':'Your coach',sa:"Your coach's daughter",di:f.diCoach?'Your trainer':'Gym senior',ke:f.kenGone?'Former teammate':'Gym rival',mm:'Gym-mate',po:'Your cutman',ha:"Dice's son",
+  em:f.rom==='em'?'Your girlfriend':f.emDate?"Someone you're seeing":'ER nurse',ri:f.rom==='ri'?'Your girlfriend':f.riDate?"Someone you're seeing":'Covers your fights',
+  dg:'TV host',yu:'Streamer',fk:'Boxing writer',rs:f.dropped?'Your ex-promoter':'Your promoter',og:'Rival promoter',dk:'Fight doctor',ay:'Detective',fu:"The gym's landlady",
+  ry:'Your rival',ms:'Rival gym owner',ku:'Rival coach',ak:"Sayaka's rival",gd:'Dirty fighter',ys:'Fellow prospect',hi:'National champion',na:'Pan-Pacific champion',vi:'World champion',lu:"Villanueva's manager",
+  mo:'Your mother',so:'Your brother',ka:'Your best friend',ref:'Referee',an:'Ring announcer',dad:'Your father',hn:"Kenta's mother",mi:"Kuroda's daughter",rm:f.raul?'Your trainer':"Genzo's old friend",
+  kt:'Your physio',bb:'TV analyst',hk:'TV producer',js:"Ryuji's father",ok:'Bookie',sz:"Ogata's daughter",ao:'Fellow boxer',ig:"Navarro's trainer"};
+ return T[k]||(PPL[k]?PPL[k][2]:(C&&C.F&&C.F[k]?'Opponent':''))}
+function moodOf(k){if(!C||k==='ref'||k==='an')return '';const g=(C.grudge||{})[k]||0,r=(C.rel||{})[k];if(g>=40)return 'bad blood';if(r==null)return '';
+ return r>=75?'very close':r>=45?'close':r>=18?'friendly':r<=-30?'hostile':r<=-10?'tense':''}
+function setWho(k,label){const el=$('s3who');el.textContent=label;if(!k||k==='me'||k==='N'||k==='th')return;const t=tieOf(k),m=moodOf(k);if(!t&&!m)return;
+ const sp=document.createElement('span');sp.className='rl';sp.textContent=[t,m].filter(Boolean).join(' · ');el.appendChild(sp)}
 function play(steps,done){if(SC&&SC.q.length){SC.q.unshift(...steps);return}SC={q:steps.slice(),done};$('s3v').classList.remove('hide');$('s3txt').textContent='';$('s3who').style.display='none';$('s3ch').innerHTML='';$('s3tap').style.display='none';
  $('sty').classList.add('hide');$('s3h').classList.add('hide');$('s3t').classList.add('hide');$('s3v').classList.toggle('flat',!CSN);next()}
 function finishScene(){if(!SC)return;narrStop();const d=SC.done;SC=null;clearInterval(typer);typer=null;$('s3v').classList.add('hide');$('s3loc').classList.remove('on');save();if(d)d();else hub()}
@@ -2677,13 +2692,13 @@ function next(){if(!SC)return;clearInterval(typer);typer=null;const s=SC.q.shift
  if(s.sfx){try{s.sfx==='crowd'?crRoar(.6,3):s.sfx==='bell'?sfx('bell'):s.sfx==='hit'?sfx('hit',1):sfx(s.sfx)}catch(e){}next();return}
  if(s.wait){setTimeout(()=>{if(SC===cur)next()},s.wait*1000);return}
  $('s3ch').innerHTML='';
- if(s.c){const w=SPK[s.who||'N'];$('s3who').style.display=s.who?'':'none';$('s3who').textContent=s.who?nm(s.who):'';$('s3who').style.color=s.who?w[1]:'';$('s3txt').className='txt'+(s.who?'':' nar');$('s3txt').textContent=T_(s.t||'');$('s3tap').style.display='none';
+ if(s.c){const w=SPK[s.who||'N'];$('s3who').style.display=s.who?'':'none';setWho(s.who,s.who?nm(s.who):'');$('s3who').style.color=s.who?w[1]:'';$('s3txt').className='txt'+(s.who?'':' nar');$('s3txt').textContent=T_(s.t||'');$('s3tap').style.display='none';
   if(s.who&&CSN)csAuto(s.who);
   if(s.hd){const h=document.createElement('div');h.className='hd';h.textContent=s.hd;$('s3ch').appendChild(h)}
   s.c.forEach(([lab,fn,sub])=>{if(!lab)return;const b=document.createElement('button');b.innerHTML=T_(lab)+(sub?`<small>${sub}</small>`:'');b.onclick=e=>{e.stopPropagation();$('s3ch').innerHTML='';const c2=SC;const r=fn&&fn();if(SC!==c2)return;if(Array.isArray(r))SC.q.unshift(...r);next()};$('s3ch').appendChild(b)});return}
  if(!Array.isArray(s)){next();return}
  const [k,t]=s,w=SPK[k]||SPK.N;full=T_(t);const nar=k==='N',th=k==='th';
- $('s3who').style.display=nar||th?'none':'';$('s3who').textContent=k==='me'?C.first:w[0];$('s3who').style.color=w[1];$('s3txt').className='txt'+(nar?' nar':th?' thought':'');$('s3tap').style.display='';
+ $('s3who').style.display=nar||th?'none':'';setWho(k,k==='me'?C.first:w[0]);$('s3who').style.color=w[1];$('s3txt').className='txt'+(nar?' nar':th?' thought':'');$('s3tap').style.display='';
  if(CSN){if(nar){if(!s.keep)csShot('wide')}else if(CSN.act[th?'me':k]){CSN.speaking=th?null:k;csAuto(th?'me':k)}}
  const typeTo=(to,spd)=>{clearInterval(typer);let i=$('s3txt').textContent.length;CSN&&(CSN.typing=true);typer=setInterval(()=>{i+=spd;$('s3txt').textContent=full.slice(0,Math.min(i,to));if(i>=to){clearInterval(typer);typer=null;if(CSN)CSN.typing=false}},18)};
  $('s3txt').textContent='';
