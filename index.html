@@ -1985,8 +1985,8 @@ function title(){$('sel').classList.add('hide');$('sty').classList.remove('hide'
  ${sv?`<button class="big" id="sc_c">CONTINUE · ${sv.name} · ${sv.rec.w}-${sv.rec.l} · Week ${sv.week}</button>`:''}
  <button class="big" id="sc_n" style="${sv?'background:#2a1f19;color:var(--ink)':''}">NEW CAREER</button>
  <button class="big ghost" id="sc_b">Back to Quick Fight</button>
- <h2>Move your career</h2><div class="card"><div style="font-size:13px;color:var(--mute);margin-bottom:8px">Playing on another device or in the home-screen app? Copy your save code here, then paste it there and tap Load.</div>
- <textarea id="sc_t" rows="3" style="width:100%;box-sizing:border-box;background:#0c0809;color:#e6d8c3;border:1px solid #ffffff2a;border-radius:8px;padding:8px;font:12px monospace" placeholder="Paste a save code here"></textarea>
+ <h2>Move your career</h2><div class="card"><div style="font-size:13px;color:var(--mute);margin-bottom:8px">Playing on another device or in the home-screen app? Copy your save code here, then paste it there and tap Load. <span style="opacity:.6">(transfer v3)</span></div>
+ <textarea id="sc_t" rows="3" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" style="width:100%;box-sizing:border-box;background:#0c0809;color:#e6d8c3;border:1px solid #ffffff2a;border-radius:8px;padding:8px;font:12px monospace" placeholder="Paste a save code here"></textarea>
  <div style="display:flex;gap:8px;margin-top:8px">${sv?'<button class="big" id="sc_x" style="margin:0;flex:1">Copy my save code</button>':''}<button class="big ghost" id="sc_l" style="margin:0;flex:1">Load save code</button></div><div id="sc_m" style="font-size:13px;margin-top:6px;color:#f7c64e"></div></div>
  ${hall.length?`<h2>Hall of Careers</h2><div class="card log">${hall.map(h=>`<div><b>${h.name}</b>${h.nick?` “${h.nick}”`:''} · ${h.rec} · ${h.belts.length?h.belts.join(', '):'no belts'} · <span style="color:var(--mute)">${{wise:'retired on doctor\'s advice',collapse:'career ended by brain injury',revoked:'license revoked',age:'retired, age',quit:'walked away'}[h.end]||h.end} (${h.age})</span></div>`).join('')}</div>`:''}`);
  if(sv)$('sc_c').onclick=()=>{C=sv;audioUnlock();hub()};
@@ -2001,7 +2001,7 @@ function title(){$('sel').classList.add('hide');$('sty').classList.remove('hide'
   const ok=()=>msg('Copied ('+code.length+' characters). In the app: Story Mode → paste in this box → Load save code.');
   let done=false;try{done=document.execCommand('copy')}catch(e){}
   if(done)ok();else if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).then(ok,()=>msg('Your browser blocked copying. Press and hold the code in the box → Select All → Copy.'));else msg('Press and hold the code in the box → Select All → Copy.')};
- $('sc_l').onclick=async()=>{const raw=t.value.replace(/[\s\u200b\u00a0]+/g,''),mm=raw.match(/RS([12])[:：]([A-Za-z0-9+/_-]+=*)/);
+ $('sc_l').onclick=async()=>{const raw=t.value.replace(/[\s\u200b\u00a0]+/g,''),mm=raw.match(/RS([12])[:：;]([A-Za-z0-9+/_-]+=*)/i);
   if(!mm){msg(raw?'That is not a save code. It should start with RS2: (you pasted '+raw.length+' characters starting "'+raw.slice(0,12)+'")':'Paste your save code in the box first.');return}
   try{const d=await unpack(mm[1],mm[2]);if(!d.c||!d.c.name)throw 0;
    if(sv&&!confirm('Replace your current career with '+d.c.name+'?'))return;
@@ -2066,6 +2066,6 @@ window.SM=SM;
 
 }
 </script>
-<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}));</script>
 </body>
 </html>
