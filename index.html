@@ -318,7 +318,7 @@ body.fit #com i{display:none}body.fit #com b{display:inline;font-size:9.5px;marg
  <div class="b hide" id="bRoll" data-k="roll">DEMPSEY ROLL</div>
 </div>
 <div id="sel">
- <div class="top"><div class="logo">RING<span>SPIRIT</span></div><button id="stbtn">STORY MODE</button><button id="fs1" class="fsb fsm" aria-label="Full screen">⛶ Full screen</button><button id="qb" class="fsm" aria-label="Graphics quality">⚙ Auto</button><div class="seg" id="cls"></div><div class="cred">An original 3D boxing game inspired by Hajime no Ippo</div></div>
+ <div class="top"><div class="logo">RING<span>SPIRIT</span></div><button id="stbtn">STORY MODE</button><button id="fs1" class="fsb fsm" aria-label="Full screen">⛶ Full screen</button><button id="qb" class="fsm" aria-label="Graphics quality">⚙ Auto</button><div class="seg" id="cls"></div><div class="cred">An original 3D boxing game inspired by Hajime no Ippo · <b id="ver" style="color:#f7c64e;cursor:pointer;font-weight:700;white-space:nowrap"></b></div></div>
  <div class="vs"><div class="tag3" id="tA"><small>RED · YOU</small><span></span></div><div class="tag3" id="tB"><small>BLUE · CPU</small><span></span></div><div id="vsx">VS</div></div>
  <div class="sheet">
   <div class="seg" id="slot"><button data-s="0" class="on">Pick your fighter</button><button data-s="1">Pick opponent</button></div>
@@ -358,6 +358,7 @@ body.fit #com i{display:none}body.fit #com b{display:inline;font-size:9.5px;marg
 <script>
 {
 const $=id=>document.getElementById(id);
+const VER='1.8',VER_D='Dec 17';
 const P={
  jab:{n:'Jab',dmg:4,st:3,s:.11,a:.07,r:.17,reach:150},
  straight:{n:'Straight',dmg:9,st:7,s:.2,a:.08,r:.28,reach:145},
@@ -1426,6 +1427,9 @@ function loop(t){const raw=Math.min(.05,(t-last)/1000||0);last=t;clk+=raw;
  if(comp&&QL.bloom)comp.render(raw);else ren.render(scene,cam);drawFx();
  if(!G&&PB){placeTag($('tA'),PA);placeTag($('tB'),PB);const ax=parseFloat($('tA').style.left),bx=parseFloat($('tB').style.left),l=ax<=bx;$('tA').style.transform=l?'translate(-100%,-100%)':'translate(0,-100%)';$('tB').style.transform=l?'translate(0,-100%)':'translate(-100%,-100%)';$('tA').style.textAlign=l?'right':'left';$('tB').style.textAlign=l?'left':'right'}
  requestAnimationFrame(loop)}
+{const v=$('ver'),app=matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches||navigator.standalone;v.textContent=(app?'App ':'')+'v'+VER+' · '+VER_D+(app?' · tap to check for updates':'');
+ v.onclick=()=>{v.textContent='Checking…';if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(g=>g?g.update():0).catch(()=>{}).finally(()=>setTimeout(()=>location.reload(),900));else location.reload()};
+ if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!window.__rl){window.__rl=1;if(!G)location.reload()}})}
 renderCls();renderRoster();$('load').classList.add('hide');requestAnimationFrame(loop);
 
 // =================== STORY MODE ===================
@@ -1980,12 +1984,12 @@ const W=h=>{$('stw').innerHTML=h;$('sty').scrollTop=0};
 const bar=(k,v)=>`<div class="bar">${k}<s><u style="width:${cl(v,0,100)}%"></u></s><em>${Math.round(v)}</em></div>`;
 function rankTxt(){const p=myRank();if(C.belt)return `<span class="tag y">${C.belt==='world'?'WORLD':C.belt==='nat'?'NATIONAL':'PAN-PAC'} CHAMPION</span>`;return p?`<span class="tag">${C.stage==='world'?'World':'National'} #${p}</span>`:`<span class="tag">Unranked</span>`}
 function title(){$('sel').classList.add('hide');$('sty').classList.remove('hide');const sv=load();let hall=[];try{hall=JSON.parse(localStorage.getItem(HALL)||'[]')}catch(e){}
- W(`<h1>RING<span>SPIRIT</span></h1><div class="sub">Story Mode · An original story inspired by Hajime no Ippo</div>
+ W(`<h1>RING<span>SPIRIT</span></h1><div class="sub">Story Mode · An original story inspired by Hajime no Ippo · <span style="color:#f7c64e">v${VER}</span></div>
  <div class="card" style="margin-top:16px"><div style="font:italic 15px/1.55 Georgia,serif;color:#e6d8c3">A noodle shop on a dirty canal. A debt that will not die. An old man with one good eye who runs a gym under a train bridge.<br><br>You will lose fights. You will get hurt. Judges will rob you, people you love will leave, and the damage adds up whether you notice it or not. Some careers end with a belt. Most don't.</div></div>
  ${sv?`<button class="big" id="sc_c">CONTINUE · ${sv.name} · ${sv.rec.w}-${sv.rec.l} · Week ${sv.week}</button>`:''}
  <button class="big" id="sc_n" style="${sv?'background:#2a1f19;color:var(--ink)':''}">NEW CAREER</button>
  <button class="big ghost" id="sc_b">Back to Quick Fight</button>
- <h2>Move your career</h2><div class="card"><div style="font-size:13px;color:var(--mute);margin-bottom:8px">Playing on another device or in the home-screen app? Copy your save code here, then paste it there and tap Load. <span style="opacity:.6">(transfer v3)</span></div>
+ <h2>Move your career</h2><div class="card"><div style="font-size:13px;color:var(--mute);margin-bottom:8px">Playing on another device or in the home-screen app? Copy your save code here, then paste it there and tap Load.</div>
  <textarea id="sc_t" rows="3" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" style="width:100%;box-sizing:border-box;background:#0c0809;color:#e6d8c3;border:1px solid #ffffff2a;border-radius:8px;padding:8px;font:12px monospace" placeholder="Paste a save code here"></textarea>
  <div style="display:flex;gap:8px;margin-top:8px">${sv?'<button class="big" id="sc_x" style="margin:0;flex:1">Copy my save code</button>':''}<button class="big ghost" id="sc_l" style="margin:0;flex:1">Load save code</button></div><div id="sc_m" style="font-size:13px;margin-top:6px;color:#f7c64e"></div></div>
  ${hall.length?`<h2>Hall of Careers</h2><div class="card log">${hall.map(h=>`<div><b>${h.name}</b>${h.nick?` “${h.nick}”`:''} · ${h.rec} · ${h.belts.length?h.belts.join(', '):'no belts'} · <span style="color:var(--mute)">${{wise:'retired on doctor\'s advice',collapse:'career ended by brain injury',revoked:'license revoked',age:'retired, age',quit:'walked away'}[h.end]||h.end} (${h.age})</span></div>`).join('')}</div>`:''}`);
